@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <title>俱乐部成员 - 足球排行系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Arial Rounded MT Bold", sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .navbar .logo i {
+            color: #f1c40f;
+            margin-right: 10px;
+        }
+        
+        .navbar .back-btn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .navbar .back-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* 页面标题 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        
+        .page-header h1 {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .page-header .title-icon {
+            font-size: 42px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .page-header .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        /* 成员容器 */
+        .members-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        /* 成员卡片 */
+        .member-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .member-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 16px 32px rgba(0,0,0,0.3);
+        }
+        
+        .member-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        /* 头像区域 */
+        .member-avatar {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .member-avatar::after {
+            content: "";
+            position: absolute;
+            bottom: -50px;
+            left: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        
+        .member-avatar img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 1;
+            background: transparent;
+        }
+        
+        .member-avatar img.avatar-loading {
+            opacity: 0.5;
+        }
+        
+        .member-avatar img.avatar-loaded {
+            opacity: 1;
+        }
+        
+        .member-card:hover .member-avatar img {
+            transform: scale(1.1) rotate(5deg);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* 成员信息 */
+        .member-info {
+            padding: 25px;
+            text-align: center;
+            background: white;
+        }
+        
+        .member-info h2 {
+            font-size: 26px;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        
+        .member-position {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        /* 不同位置的样式 */
+        .position-forward {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .position-midfield {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .position-defender {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+        
+        .position-goalkeeper {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        
+        .member-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ecf0f1;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 32px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .members-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .member-avatar {
+                height: 240px;
+            }
+            
+            .member-avatar img {
+                width: 150px;
+                height: 150px;
+            }
+        }
+        
+        /* 加载动画 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .member-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .member-card:nth-child(1) { animation-delay: 0.1s; }
+        .member-card:nth-child(2) { animation-delay: 0.2s; }
+        .member-card:nth-child(3) { animation-delay: 0.3s; }
+        .member-card:nth-child(4) { animation-delay: 0.4s; }
+        .member-card:nth-child(5) { animation-delay: 0.5s; }
+        .member-card:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="logo">
+            <i class="fa fa-futbol-o"></i>
+            足球排行系统
+        </div>
+        <a href="/" class="back-btn">
+            <i class="fa fa-home"></i>
+            返回首页
+        </a>
+    </div>
+    
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <h1>
+            <i class="fa fa-users title-icon"></i>
+            俱乐部成员
+        </h1>
+        <p class="subtitle">认识我们的优秀球员</p>
+    </div>
+    
+    <!-- 成员卡片容器 -->
+    <div class="members-container">
+        <!-- 张泰文 -->
+        <div class="member-card">
+            <div class="member-avatar">
+                <img class="avatar-img" data-seed="zhangtaiwen" data-background="b6e3f4,c0aede,d1d4f9,ffdfbf" data-top="shortHairShortFlat,shortHairShortWaved,shortHairShortCurly" data-hair="000000,2c1b18,3d2817" data-gender="male" alt="张泰文头像">
+            </div>
+            <div class="member-info">
+                <h2>张泰文</h2>
+                <div class="member-position position-midfield">
+                    <i class="fa fa-futbol-o"></i> 中场
+                </div>
+                <div class="member-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">进球数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">射门次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">12.5</div>
+                        <div class="stat-label">平均距离</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 李珊珊 -->
+        <div class="member-card">
+            <div class="member-avatar">
+                <img class="avatar-img" data-seed="lishanshan" data-background="b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf" data-top="longHairStraight,longHairCurly,longHairBob,longHairBun" data-hair="000000,2c1b18,3d2817,724133" data-gender="female" alt="李珊珊头像">
+            </div>
+            <div class="member-info">
+                <h2>李珊珊</h2>
+                <div class="member-position position-midfield">
+                    <i class="fa fa-futbol-o"></i> 中场
+                </div>
+                <div class="member-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">6</div>
+                        <div class="stat-label">进球数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">射门次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">11.2</div>
+                        <div class="stat-label">平均距离</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 吕聪睿 -->
+        <div class="member-card">
+            <div class="member-avatar">
+                <img class="avatar-img" data-seed="lvcongrui" data-background="b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf" data-top="longHairStraight,longHairCurly,longHairBob,longHairBun" data-hair="000000,2c1b18,3d2817,724133" data-gender="female" alt="吕聪睿头像">
+            </div>
+            <div class="member-info">
+                <h2>吕聪睿</h2>
+                <div class="member-position position-defender">
+                    <i class="fa fa-shield"></i> 后卫
+                </div>
+                <div class="member-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">4</div>
+                        <div class="stat-label">进球数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">10</div>
+                        <div class="stat-label">射门次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">9.8</div>
+                        <div class="stat-label">平均距离</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 梅西 -->
+        <div class="member-card">
+            <div class="member-avatar">
+                <img class="avatar-img" data-seed="meixi" data-background="b6e3f4,c0aede,d1d4f9,ffdfbf" data-top="shortHairShortFlat,shortHairShortWaved,shortHairShortCurly" data-hair="000000,2c1b18,3d2817" data-gender="male" alt="梅西头像">
+            </div>
+            <div class="member-info">
+                <h2>梅西</h2>
+                <div class="member-position position-forward">
+                    <i class="fa fa-star"></i> 前锋
+                </div>
+                <div class="member-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">进球数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">20</div>
+                        <div class="stat-label">射门次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">14.5</div>
+                        <div class="stat-label">平均距离</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- C罗 -->
+        <div class="member-card">
+            <div class="member-avatar">
+                <img class="avatar-img" data-seed="Cluo" data-background="b6e3f4,c0aede,d1d4f9,ffdfbf" data-top="shortHairShortFlat,shortHairShortWaved,shortHairShortCurly" data-hair="000000,2c1b18,3d2817" data-gender="male" alt="C罗头像">
+            </div>
+            <div class="member-info">
+                <h2>C罗</h2>
+                <div class="member-position position-forward">
+                    <i class="fa fa-star"></i> 前锋
+                </div>
+                <div class="member-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">18</div>
+                        <div class="stat-label">进球数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">25</div>
+                        <div class="stat-label">射门次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">16.2</div>
+                        <div class="stat-label">平均距离</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 潘辉 -->
+        <div class="member-card">
+            <div class="member-avatar">
+                <img class="avatar-img" data-seed="panhui" data-background="b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf" data-top="shortHairShortWaved,shortHairShortFlat,shortHairBob,shortHairShortCurly" data-hair="000000,2c1b18,3d2817,724133" data-gender="female" alt="潘辉头像">
+            </div>
+            <div class="member-info">
+                <h2>潘辉</h2>
+                <div class="member-position position-goalkeeper">
+                    <i class="fa fa-shield"></i> 门将
+                </div>
+                <div class="member-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">2</div>
+                        <div class="stat-label">进球数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">射门次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">8.5</div>
+                        <div class="stat-label">平均距离</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 生成头像URL - 使用URLSearchParams确保正确编码
+        function generateAvatarUrl(seed, background, top, hair, gender) {
+            const params = new URLSearchParams();
+            params.append('seed', seed);
+            if (background) params.append('backgroundColor', background);
+            if (top) params.append('top', top);
+            if (hair) params.append('hairColor', hair);
+            
+            // 确保年轻外观：无胡子、无配饰
+            params.append('facialHairType', 'Blank');
+            params.append('accessoriesType', 'Blank');
+            
+            // 为女性添加更多女性化特征选项（如果需要）
+            // 这些参数帮助DiceBear生成更符合性别的头像
+            
+            return `https://api.dicebear.com/7.x/avataaars/svg?${params.toString()}`;
+        }
+
+        // 测试DiceBear API是否可用
+        function testDiceBearAPI() {
+            return new Promise((resolve, reject) => {
+                const testUrl = 'https://api.dicebear.com/7.x/avataaars/svg?seed=test';
+                const testImg = new Image();
+                testImg.onload = () => resolve(true);
+                testImg.onerror = () => reject(false);
+                testImg.src = testUrl;
+                setTimeout(() => reject(false), 5000); // 5秒超时
+            });
+        }
+
+        // 页面加载时为所有头像设置URL
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('=== 开始加载头像 ===');
+            
+            // 测试API可用性
+            try {
+                await testDiceBearAPI();
+                console.log('✓ DiceBear API 可用');
+            } catch (e) {
+                console.warn('⚠ DiceBear API 可能不可用，将尝试加载');
+            }
+            
+            const avatarImages = document.querySelectorAll('.avatar-img');
+            console.log('找到头像图片数量:', avatarImages.length);
+            
+            if (avatarImages.length === 0) {
+                console.error('✗ 未找到任何头像图片元素！');
+                return;
+            }
+            
+            avatarImages.forEach(function(img, index) {
+                const seed = img.getAttribute('data-seed');
+                const background = img.getAttribute('data-background');
+                const top = img.getAttribute('data-top');
+                const hair = img.getAttribute('data-hair');
+                const gender = img.getAttribute('data-gender');
+                
+                console.log(`\n[${index + 1}] 加载头像:`, seed, `(${gender})`);
+                
+                // 设置初始状态
+                img.classList.add('avatar-loading');
+                img.style.display = 'block';
+                img.style.opacity = '0';
+                
+                // 生成URL（按优先级尝试）
+                const urls = [
+                    generateAvatarUrl(seed, background, top, hair, gender), // 完整URL
+                    generateAvatarUrl(seed, background, top, null, gender), // 保留top参数
+                    `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(seed)}` // 最简URL
+                ];
+                
+                let urlIndex = 0;
+                
+                function tryNextUrl() {
+                    if (urlIndex >= urls.length) {
+                        // 所有URL都失败，显示占位符
+                        console.error(`✗ [${index + 1}] 所有URL都失败，使用占位符`);
+                        img.style.display = 'none';
+                        img.classList.remove('avatar-loading');
+                        const parent = img.parentElement;
+                        if (parent && !parent.querySelector('.avatar-placeholder')) {
+                            const placeholder = document.createElement('div');
+                            placeholder.className = 'avatar-placeholder';
+                            placeholder.style.cssText = 'width: 180px; height: 180px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: bold; border: 5px solid rgba(255, 255, 255, 0.3); box-shadow: 0 8px 16px rgba(0,0,0,0.2);';
+                            const name = img.alt.replace('头像', '');
+                            placeholder.textContent = name.charAt(0);
+                            parent.appendChild(placeholder);
+                        }
+                        return;
+                    }
+                    
+                    const currentUrl = urls[urlIndex];
+                    console.log(`  → 尝试URL ${urlIndex + 1}/${urls.length}:`, currentUrl);
+                    
+                    // 测试URL是否可用
+                    const testImg = new Image();
+                    
+                    testImg.onload = function() {
+                        console.log(`  ✓ URL ${urlIndex + 1} 成功！`);
+                        img.src = currentUrl;
+                        img.classList.remove('avatar-loading');
+                        img.classList.add('avatar-loaded');
+                        
+                        img.onload = function() {
+                            this.style.opacity = '1';
+                            const placeholder = this.parentElement.querySelector('.avatar-placeholder');
+                            if (placeholder) placeholder.style.display = 'none';
+                        };
+                    };
+                    
+                    testImg.onerror = function() {
+                        console.log(`  ✗ URL ${urlIndex + 1} 失败`);
+                        urlIndex++;
+                        tryNextUrl();
+                    };
+                    
+                    testImg.src = currentUrl;
+                }
+                
+                // 开始尝试加载
+                tryNextUrl();
+            });
+            
+            console.log('\n=== 头像加载任务已启动 ===');
+        });
+    </script>
+</body>
+</html>

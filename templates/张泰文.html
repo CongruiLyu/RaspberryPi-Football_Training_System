@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <title>张泰文 - 每日效率分析</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Arial Rounded MT Bold", sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .navbar .logo i {
+            color: #f1c40f;
+            margin-right: 10px;
+        }
+        
+        .navbar .back-btn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .navbar .back-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* 页面标题 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        
+        .page-header h1 {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .page-header .title-icon {
+            font-size: 42px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .page-header .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        /* 球员信息卡片 */
+        .player-info {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .player-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 5px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        .player-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .player-details {
+            flex: 1;
+        }
+        
+        .player-details h2 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        
+        .player-details .position {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .player-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        .chart-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-title i {
+            color: #667eea;
+        }
+        
+        .chart-wrapper {
+            width: 100%;
+            height: 400px;
+        }
+        
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 32px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .player-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .player-stats {
+                justify-content: space-around;
+            }
+            
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="logo">
+            <i class="fa fa-futbol-o"></i>
+            足球排行系统
+        </div>
+        <a href="/排名.html" class="back-btn">
+            <i class="fa fa-arrow-left"></i>
+            返回排名
+        </a>
+    </div>
+    
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <h1>
+            <i class="fa fa-line-chart title-icon"></i>
+            每日踢球效率分析
+        </h1>
+        <p class="subtitle">张泰文 - 个人训练数据统计</p>
+    </div>
+
+    <!-- 球员信息 -->
+    <div class="player-info">
+        <div class="player-avatar">
+            <img class="avatar-img" data-seed="zhangtaiwen" data-background="b6e3f4,c0aede,d1d4f9,ffdfbf" data-top="shortHairShortFlat,shortHairShortWaved,shortHairShortCurly" data-hair="000000,2c1b18,3d2817" data-gender="male" alt="张泰文头像">
+        </div>
+        <div class="player-details">
+            <h2>张泰文</h2>
+            <div class="position">
+                <i class="fa fa-futbol-o"></i> 中场
+            </div>
+            <div class="player-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="total-goals">0</div>
+                    <div class="stat-label">总进球数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="total-playtime">0</div>
+                    <div class="stat-label">总训练时间（分钟）</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="avg-efficiency">0.00</div>
+                    <div class="stat-label">平均效率（球/分钟）</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 效率曲线图 -->
+    <div class="chart-container">
+        <h3 class="chart-title">
+            <i class="fa fa-line-chart"></i>
+            每日踢球效率比值（进球/分钟）曲线图
+        </h3>
+        <div class="chart-wrapper">
+            <canvas id="efficiencyLineChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const CURRENT_PLAYER = "张泰文";
+        const PLAYER_POSITION = "中场";
+        let efficiencyChart = null;
+
+        // 从排名系统同步数据
+        function syncDataFromRanking() {
+            const dailyData = JSON.parse(localStorage.getItem(`playerDailyData_${CURRENT_PLAYER}`)) || [];
+            
+            // 从排名系统获取累计数据
+            const rankingData = JSON.parse(localStorage.getItem('playerData_daily')) || [];
+            const playerData = rankingData.find(item => item.name === CURRENT_PLAYER);
+            
+            // 计算总进球数和总训练时间
+            let totalGoals = 0;
+            let totalPlayTime = 0; // 秒
+            
+            if (playerData) {
+                totalGoals = playerData.goals || 0;
+                totalPlayTime = playerData.playTime || 0;
+            } else {
+                // 如果没有排名数据，从每日数据计算
+                dailyData.forEach(day => {
+                    totalGoals += day.goals || 0;
+                    totalPlayTime += day.playTime || 0;
+                });
+            }
+            
+            // 更新统计数据
+            document.getElementById('total-goals').textContent = totalGoals;
+            document.getElementById('total-playtime').textContent = Math.round(totalPlayTime / 60);
+            
+            // 计算平均效率
+            const totalMinutes = totalPlayTime / 60;
+            const avgEfficiency = totalMinutes > 0 ? (totalGoals / totalMinutes).toFixed(2) : '0.00';
+            document.getElementById('avg-efficiency').textContent = avgEfficiency;
+            
+            return { totalGoals, totalPlayTime, dailyData };
+        }
+
+        // 初始化每日数据（如果没有数据）
+        function initPlayerDailyData() {
+            const { totalGoals, totalPlayTime } = syncDataFromRanking();
+            
+            // 如果已有数据，不初始化
+            const existing = JSON.parse(localStorage.getItem(`playerDailyData_${CURRENT_PLAYER}`)) || [];
+            if (existing.length > 0) {
+                return existing;
+            }
+            
+            // 初始化7天数据（基于总数据平均分配）
+            const days = 7;
+            const avgGoalsPerDay = Math.round(totalGoals / days);
+            const avgTimePerDay = Math.round(totalPlayTime / days);
+            
+            const mockDailyData = [];
+            for (let i = 0; i < days; i++) {
+                mockDailyData.push({
+                    goals: i < days - 1 ? avgGoalsPerDay : (totalGoals - avgGoalsPerDay * (days - 1)),
+                    playTime: i < days - 1 ? avgTimePerDay : (totalPlayTime - avgTimePerDay * (days - 1))
+                });
+            }
+            
+            localStorage.setItem(`playerDailyData_${CURRENT_PLAYER}`, JSON.stringify(mockDailyData));
+            return mockDailyData;
+        }
+
+        // 计算每日效率比值（进球/分钟）
+        function calculateDailyEfficiency(dailyData) {
+            return dailyData.map(item => {
+                const minutes = item.playTime / 60;
+                if (minutes === 0) return 0;
+                return parseFloat((item.goals / minutes).toFixed(2));
+            });
+        }
+
+        // 生成日期标签
+        function generateDaysLabels(count) {
+            const labels = [];
+            for (let i = 1; i <= count; i++) {
+                labels.push(`第${i}天`);
+            }
+            return labels;
+        }
+
+        // 渲染效率曲线图
+        function renderEfficiencyLineChart() {
+            const dailyData = JSON.parse(localStorage.getItem(`playerDailyData_${CURRENT_PLAYER}`)) || initPlayerDailyData();
+            const efficiencyData = calculateDailyEfficiency(dailyData);
+            const daysLabels = generateDaysLabels(dailyData.length);
+
+            const ctx = document.getElementById('efficiencyLineChart').getContext('2d');
+            if (efficiencyChart) efficiencyChart.destroy();
+
+            efficiencyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: daysLabels,
+                    datasets: [{
+                        label: '效率比值（进球/分钟）',
+                        data: efficiencyData,
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            title: {
+                                display: true,
+                                text: '训练日期',
+                                font: { size: 16, weight: 'bold' },
+                                color: '#2c3e50'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                            title: {
+                                display: true,
+                                text: '效率比值（进球/分钟）',
+                                font: { size: 16, weight: 'bold' },
+                                color: '#2c3e50'
+                            },
+                            ticks: { precision: 2 }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 },
+                            callbacks: {
+                                label: function(context) {
+                                    const dayIndex = context.dataIndex;
+                                    const dayData = dailyData[dayIndex];
+                                    return [
+                                        `效率: ${context.parsed.y.toFixed(2)} 球/分钟`,
+                                        `进球: ${dayData.goals} 球`,
+                                        `时间: ${Math.round(dayData.playTime / 60)} 分钟`
+                                    ];
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: { 
+                                font: { size: 14, weight: 'bold' },
+                                padding: 15
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // 动态生成头像URL（解决中文编码问题）
+        function generateAvatarUrl(img) {
+            const params = new URLSearchParams();
+            params.append('seed', img.getAttribute('data-seed'));
+            const background = img.getAttribute('data-background');
+            const top = img.getAttribute('data-top');
+            const hair = img.getAttribute('data-hair');
+            
+            if (background) params.append('backgroundColor', background);
+            if (top) params.append('top', top);
+            if (hair) params.append('hairColor', hair);
+            params.append('facialHairType', 'Blank');
+            params.append('accessoriesType', 'Blank');
+            
+            return `https://api.dicebear.com/7.x/avataaars/svg?${params.toString()}`;
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            // 设置头像URL（使用多重尝试机制）
+            const avatarImg = document.querySelector('.avatar-img');
+            if (avatarImg) {
+                const seed = avatarImg.getAttribute('data-seed');
+                const background = avatarImg.getAttribute('data-background');
+                const top = avatarImg.getAttribute('data-top');
+                const hair = avatarImg.getAttribute('data-hair');
+                
+                // 生成多个备用URL
+                const urls = [
+                    generateAvatarUrl(avatarImg), // 完整URL
+                    `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(seed)}&top=${encodeURIComponent(top)}&facialHairType=Blank&accessoriesType=Blank`,
+                    `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(seed)}`
+                ];
+                
+                let urlIndex = 0;
+                
+                function tryNextUrl() {
+                    if (urlIndex >= urls.length) {
+                        console.warn('所有头像URL都失败，显示占位符');
+                        avatarImg.style.display = 'none';
+                        const parent = avatarImg.parentElement;
+                        if (parent && !parent.querySelector('.avatar-placeholder')) {
+                            const placeholder = document.createElement('div');
+                            placeholder.className = 'avatar-placeholder';
+                            placeholder.style.cssText = 'width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: bold;';
+                            placeholder.textContent = CURRENT_PLAYER.charAt(0);
+                            parent.appendChild(placeholder);
+                        }
+                        return;
+                    }
+                    
+                    const currentUrl = urls[urlIndex];
+                    console.log(`尝试头像URL ${urlIndex + 1}/${urls.length}:`, currentUrl);
+                    
+                    const testImg = new Image();
+                    testImg.onload = function() {
+                        console.log('✓ 头像加载成功');
+                        avatarImg.src = currentUrl;
+                        avatarImg.style.opacity = '1';
+                        const placeholder = avatarImg.parentElement.querySelector('.avatar-placeholder');
+                        if (placeholder) placeholder.style.display = 'none';
+                    };
+                    testImg.onerror = function() {
+                        console.log(`✗ URL ${urlIndex + 1} 失败，尝试下一个`);
+                        urlIndex++;
+                        tryNextUrl();
+                    };
+                    testImg.src = currentUrl;
+                }
+                
+                avatarImg.style.opacity = '0';
+                tryNextUrl();
+            }
+            
+            syncDataFromRanking();
+            renderEfficiencyLineChart();
+        });
+    </script>
+</body>
+</html>

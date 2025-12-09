@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 人脸识别数据（包含个人隐私，不应提交）
+Opencv_recognition/face-collect/datas/
+Opencv_recognition/opencv-recognition/models/trainer.yml
+OPencv-face-recognition/face-collect/*.jpg
+OPencv-face-recognition/face-collect/panhui/
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# 大文件和二进制文件
+*.whl
+*.mp4
+*.avi
+*.mov
+*.zip
+*.tar.gz
+
+# 测试文件（可选，如果需要保留测试可以删除这些行）
+test_*.py
+*_test.py
+
+# 配置文件中的敏感信息（如果有）
+config_local.py
+.env
+.secrets
+
+# 系统文件
+Thumbs.db
+.DS_Store
+
+# 编译文件
+*.o
+*.a
+
+# 数据库文件（如果有）
+*.db
+*.sqlite
+*.sqlite3
+

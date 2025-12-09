@@ -1,0 +1,24 @@
+# 足球射门训练系统 - Python依赖包
+
+# 树莓派GPIO控制
+RPi.GPIO>=0.7.0
+
+# 计算机视觉和人脸识别
+opencv-python>=4.5.0
+opencv-contrib-python>=4.5.0
+
+# Web框架
+Flask>=2.0.0
+
+# 数值计算
+numpy>=1.19.0
+
+# GUI界面（通常随Python安装，如果缺失请安装）
+# python3-tk  # Linux系统可能需要单独安装：sudo apt-get install python3-tk
+
+# 注意：
+# 1. 在树莓派上安装opencv可能需要较长时间，建议使用预编译的wheel文件
+# 2. 如果遇到opencv安装问题，可以使用项目中的预编译文件：
+#    EXP-Base-Opencv/opencv_contrib_python-4.5.5.62-cp37-cp37m-linux_armv7l.whl
+#    安装命令：pip install EXP-Base-Opencv/opencv_contrib_python-4.5.5.62-cp37-cp37m-linux_armv7l.whl
+
