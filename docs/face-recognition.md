@@ -1,39 +1,39 @@
-# 人脸采集与识别流程
+# Face Data Collection and Recognition
 
-## 采集人脸数据
+## Collect face data
 ```bash
 cd Opencv_recognition/face-collect
 python face_collect_new.py
 ```
-- 输入球员 ID（如 `zhangtaiwen`）。
-- 摄像头窗口按 `c` 拍照（建议每人≥3-5 张）。
-- 按 `x` 切换下一位，`q` 退出。
-- 照片保存在 `face-collect/datas/<id>/` 下。
+- Enter player ID (e.g., `zhangtaiwen`).
+- In the camera window press `c` to capture (≥3-5 photos recommended).
+- Press `x` for next person, `q` to quit.
+- Photos are saved to `face-collect/datas/<id>/`.
 
-## 训练人脸识别模型
+## Train the face recognition model
 ```bash
 cd Opencv_recognition/opencv-recognition
 python train_model_LBP.py
 ```
-模型输出到 `opencv-recognition/models/trainer.yml`。
+Model outputs to `opencv-recognition/models/trainer.yml`.
 
-## 配置人脸字典
-编辑 `Opencv_recognition/opencv-recognition/face_list.txt`：
+## Configure face dictionary
+Edit `Opencv_recognition/opencv-recognition/face_list.txt`:
 ```
 0 lishanshan
 1 panhui
 2 zhangtaiwen
 ```
-格式：`ID 姓名`（与采集/训练使用的 ID 对应）。
+Format: `ID name` (matches IDs used during collection/training).
 
-## 运行识别
-- 完整系统：`python Football_Training_System.py`
-- Web 模式：`python web_app.py --headless`
+## Run recognition
+- Full system: `python Football_Training_System.py`
+- Web mode: `python web_app.py --headless`
 
-## 路径来源
-所有文件路径在 `config.py` 中集中配置：
-- `FACE_CASCADE_PATH` 人脸检测器
-- `FACE_MODEL_PATH`   模型
-- `FACE_LIST_PATH`    字典文件
-- `FACE_DATA_DIR`     数据集目录
+## Path references
+All file paths are centralized in `config.py`:
+- `FACE_CASCADE_PATH` face detector
+- `FACE_MODEL_PATH`   model
+- `FACE_LIST_PATH`    dictionary file
+- `FACE_DATA_DIR`     dataset directory
 

@@ -1,22 +1,22 @@
-# API 文档
+# API Reference
 
-Web 服务器默认运行在 `http://0.0.0.0:5000`（可在 `config.py` 调整）。
+The web server runs at `http://0.0.0.0:5000` by default (configurable in `config.py`).
 
-## 主要端点
-| 端点 | 方法 | 说明 |
+## Main Endpoints
+| Endpoint | Method | Description |
 |------|------|------|
-| `/` | GET | 首页 |
-| `/playground.html` | GET | 球场实时信息页面 |
-| `/排名.html` | GET | 训练排名页面 |
-| `/成员.html` | GET | 成员信息页面 |
-| `/api/status` | GET | 系统状态 |
-| `/api/real-time` | GET | 实时训练数据 |
-| `/api/shooting-data` | GET | 射门数据 |
-| `/api/goal-data` | GET | 进球数据 |
-| `/api/training-summary` | GET | 训练摘要 |
-| `/api/save-training-data` | POST | 保存训练数据 |
+| `/` | GET | Home |
+| `/playground.html` | GET | Live pitch info page |
+| `/排名.html` | GET | Training leaderboard page |
+| `/成员.html` | GET | Member info page |
+| `/api/status` | GET | System status |
+| `/api/real-time` | GET | Real-time training data |
+| `/api/shooting-data` | GET | Shooting data |
+| `/api/goal-data` | GET | Goal data |
+| `/api/training-summary` | GET | Training summary |
+| `/api/save-training-data` | POST | Save training data |
 
-## 响应示例
+## Sample Response
 **GET /api/real-time**
 ```json
 {
@@ -34,7 +34,7 @@ Web 服务器默认运行在 `http://0.0.0.0:5000`（可在 `config.py` 调整�
 }
 ```
 
-## 提示
-- 需要硬件/主程序初始化后，API 才返回实时数据；`--no-init` 模式下返回默认数据。
-- 生产环境可考虑：鉴权、速率限制、HTTPS、跨域策略。>
+## Notes
+- Real-time data requires hardware/main program initialization; `--no-init` mode returns default data.
+- For production: consider auth, rate limiting, HTTPS, and CORS policy.
 

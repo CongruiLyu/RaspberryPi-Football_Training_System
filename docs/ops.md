@@ -1,24 +1,24 @@
-# 可拓展与商业化思路
+# Scalability and Commercialization Ideas
 
-## 俱乐部/球队管理
-- 人脸识别实名考勤，控制训练权限。
-- Web 端实时查看训练进度、球场占用、设备状态，便于教练调度。
+## Club/Team management
+- Face-recognition attendance to control training access.
+- Web dashboard for live training progress, pitch usage, and device status to aid coaching decisions.
 
-## 数据留存与分析
-- 实时上传训练数据（进球数、射门距离、时长）到服务器/云端，形成周/月/季档案。
-- 接入数据库（PostgreSQL/MySQL/SQLite），做更详细的人员管理和数据分析,保障数据安全。
+## Data retention and analysis
+- Upload training data (goals, shooting distance, duration) to server/cloud for weekly/monthly/season archives.
+- Connect to a database (PostgreSQL/MySQL/SQLite) for richer roster management and analytics; protect data security.
 
-## 球场占用与排班
-- Web 展示场地使用情况；可对接预约排班模块、日历或小程序，避免冲突。
+## Pitch utilization and scheduling
+- Show field usage on the web; integrate booking/scheduling modules, calendars, or mini-apps to avoid conflicts.
 
-## 成员扩展与运营
-- 继续录入更多球员人脸与档案，数据库化后支持批量导入/导出，适配梯队/多队管理。
-- 商业化：计时/计次、会员订阅、付费高级报告，接入支付/小程序；结合场馆计费或设备租赁形成闭环。
+## Member expansion and operations
+- Keep onboarding player faces/profiles; with a database, support bulk import/export for squads or multi-team management.
+- Monetization: time/usage billing, memberships, paid advanced reports, payments/mini-apps; combine with venue billing or equipment rental for a closed loop.
 
-## 接口与生态
-- 预留 REST API，可与移动端/小程序/第三方管理系统集成。
+## APIs and ecosystem
+- Expose REST APIs for mobile/mini-app/third-party system integrations.
 
-## 安全与权限
-- 后续可加角色/权限（教练、管理员、队员）、操作审计、定期备份。
-- 敏感数据（人脸模型、训练记录）可以入库并做好备份与访问控制。
+## Security and permissions
+- Add roles/permissions (coach, admin, player), audit logging, and regular backups.
+- Store sensitive data (face models, training records) in a database with backups and access control.
 
